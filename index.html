@@ -462,12 +462,68 @@
     .office-pill {
       background: #f2f4f6;
       border-radius: 14px;
-      padding: 4px 12px;
+      padding: 5px 12px;
       font-size: 13px;
       font-weight: 700;
       color: #333d4b;
       display: flex;
       align-items: center;
+      gap: 6px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .office-pill:active {
+      background: #e5e8eb;
+    }
+
+    .approval-box {
+      display: none;
+      padding: 14px 16px;
+      background: #fffdf5;
+      border-bottom: 1px solid #f2f4f6;
+    }
+
+    .approval-box.open {
+      display: block;
+    }
+
+    .approval-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #7a4f01;
+      margin-bottom: 10px;
+    }
+
+    .approval-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .approval-item {
+      background: #ffffff;
+      border: 1px solid #ffe082;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .approval-item-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #191f28;
+    }
+
+    .approval-item-desc {
+      font-size: 12px;
+      color: #6b7684;
+    }
+
+    .approval-btns {
+      display: flex;
       gap: 6px;
     }
 
@@ -642,12 +698,17 @@
 
   <div class="office-card" id="office-card">
     <div class="office-header">
-      <div class="office-pill">
+      <button type="button" class="office-pill" onclick="toggleApprovalBox()">
         <span>확인함</span>
         <span class="pill-dot" id="pending-dot"></span>
         <span id="pending-count">대기 없음</span>
-      </div>
+        <span id="approval-arrow">▾</span>
+      </button>
       <div class="office-role">손경훈님 · 이카니</div>
+    </div>
+    <div class="approval-box" id="approval-box">
+      <div class="approval-title">경훈님 확인이 필요한 일감</div>
+      <div class="approval-list" id="approval-list"></div>
     </div>
     <div class="office-img-wrap">
       <img src="office-isometric.jpg" alt="이카니 사무실" class="office-img" onclick="selectTab('office')">
@@ -963,6 +1024,76 @@
         empty.textContent = '해당하는 일감이 없어요.';
         listEl.appendChild(empty);
       }
+
+      renderApprovalBox(allTasks.filter(t => (t.status || 'pending') === 'pending'));
+    }
+
+    function toggleApprovalBox() {
+      const box = document.getElementById('approval-box');
+      const arrow = document.getElementById('approval-arrow');
+      const open = box.classList.toggle('open');
+      arrow.textContent = open ? '▴' : '▾';
+    }
+
+    function renderApprovalBox(pendingTasks) {
+      const list = document.getElementById('approval-list');
+      if (!list) return;
+      list.innerHTML = '';
+      if (pendingTasks.length === 0) {
+        const empty = document.createElement('div');
+        empty.style.fontSize = '12px';
+        empty.style.color = '#6b7684';
+        empty.textContent = '지금 확인이 필요한 일감이 없어요!';
+        list.appendChild(empty);
+        return;
+      }
+      pendingTasks.forEach(task => {
+        const item = document.createElement('div');
+        item.className = 'approval-item';
+        const title = document.createElement('div');
+        title.className = 'approval-item-title';
+        title.textContent = task.title;
+        const desc = document.createElement('div');
+        desc.className = 'approval-item-desc';
+        desc.textContent = task.desc;
+        const btns = document.createElement('div');
+        btns.className = 'approval-btns';
+
+        const approveBtn = document.createElement('button');
+        approveBtn.className = 'action-btn btn-confirm';
+        approveBtn.textContent = '✔ 승인 · 완료';
+        approveBtn.onclick = () => {
+          const updated = Object.assign({}, task, {
+            status: 'done',
+            desc: '승인 완료 · ' + task.desc,
+            progress: '승인됨'
+          });
+          localStorage.setItem('task_' + task.id, JSON.stringify(updated));
+          renderTasks();
+          showToast('승인 완료했어요.');
+        };
+
+        const holdBtn = document.createElement('button');
+        holdBtn.className = 'action-btn btn-outline';
+        holdBtn.textContent = '⏸ 보류';
+        holdBtn.onclick = () => {
+          const updated = Object.assign({}, task, {
+            status: 'waiting',
+            desc: '보류됨 · 나중에 다시 확인해요.',
+            progress: '보류 상태'
+          });
+          localStorage.setItem('task_' + task.id, JSON.stringify(updated));
+          renderTasks();
+          showToast('보류로 옮겼어요.');
+        };
+
+        btns.appendChild(approveBtn);
+        btns.appendChild(holdBtn);
+        item.appendChild(title);
+        item.appendChild(desc);
+        item.appendChild(btns);
+        list.appendChild(item);
+      });
     }
 
     function sendPrompt() {
