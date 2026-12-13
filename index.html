@@ -7,12 +7,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="AI 대시보드">
-  <meta name="application-name" content="AI 대시보드">
-  <meta name="description" content="AI 에이전트 관리 대시보드">
+  <meta name="apple-mobile-web-app-title" content="이카니 작업판">
+  <meta name="application-name" content="이카니 작업판">
+  <meta name="description" content="이카니 비서 작업판">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="icon" type="image/png" href="apple-touch-icon.png">
-  <title>AI 에이전트 관리 대시보드</title>
+  <title>이카니 비서 작업판</title>
   <style>
     :root {
       --bg: #f5f6f8;
@@ -24,6 +24,7 @@
       --border: #e5e8eb;
       --status-green: #00c853;
       --status-yellow: #ffa000;
+      --status-blue: #1967d2;
       --status-gray: #b0b8c1;
     }
 
@@ -61,6 +62,15 @@
       letter-spacing: -0.3px;
     }
 
+    .subtitle-pill {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary);
+      background: #e8f0fe;
+      padding: 4px 10px;
+      border-radius: 12px;
+    }
+
     .tab-container {
       background: #ffffff;
       border: 1px solid var(--border);
@@ -93,34 +103,39 @@
       box-shadow: 0 2px 6px rgba(25, 103, 210, 0.25);
     }
 
-    .agent-grid {
+    .summary-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
       margin-bottom: 12px;
     }
 
-    .agent-card {
+    .summary-card {
       background: var(--card-bg);
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       border-radius: 14px;
-      padding: 14px;
+      padding: 13px 14px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
       cursor: pointer;
-      transition: transform 0.1s;
+      transition: transform 0.1s, border-color 0.15s;
     }
 
-    .agent-card:active {
+    .summary-card:active {
       transform: scale(0.98);
     }
 
-    .agent-header {
+    .summary-card.selected {
+      border-color: var(--primary);
+      background: #f5f9ff;
+    }
+
+    .summary-header {
       display: flex;
       align-items: center;
       gap: 6px;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
     }
 
@@ -128,13 +143,15 @@
       width: 8px;
       height: 8px;
       border-radius: 50%;
+      flex-shrink: 0;
     }
 
     .dot-green { background-color: var(--status-green); }
     .dot-yellow { background-color: var(--status-yellow); }
+    .dot-blue { background-color: var(--status-blue); }
     .dot-gray { background-color: var(--status-gray); }
 
-    .agent-status-text {
+    .summary-sub {
       font-size: 13px;
       color: var(--text-muted);
       font-weight: 500;
@@ -190,14 +207,13 @@
       background: var(--primary-hover);
     }
 
-    /* Dispatch banner for sending to Pickle (이카니) */
     .dispatch-banner {
       display: none;
       background: #e8f0fe;
       border: 1px solid #bcd4fb;
       border-radius: 14px;
       padding: 12px 14px;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
@@ -218,10 +234,6 @@
     }
 
     .dispatch-link {
-      border: none;
-      font-family: inherit;
-      cursor: pointer;
-      white-space: nowrap;
       background: var(--primary);
       color: #ffffff;
       text-decoration: none;
@@ -233,11 +245,31 @@
       flex-shrink: 0;
     }
 
+    .section-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
     .section-title {
       font-size: 17px;
       font-weight: 700;
-      margin-bottom: 12px;
       letter-spacing: -0.3px;
+    }
+
+    .filter-reset {
+      font-size: 12px;
+      color: var(--primary);
+      background: none;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+    }
+
+    .filter-reset.visible {
+      display: inline-block;
     }
 
     .task-list {
@@ -251,7 +283,7 @@
       background: #eef7ee;
       border: 1px solid #c8e6c9;
       border-radius: 14px;
-      padding: 16px;
+      padding: 15px;
       border-bottom: 3px solid #2e7d32;
     }
 
@@ -273,6 +305,24 @@
       color: #f9a825;
     }
 
+    .task-card.waiting {
+      background: #eef4ff;
+      border-color: #c7dbff;
+      border-bottom-color: #1967d2;
+    }
+
+    .task-card.waiting .task-title {
+      color: #174ea6;
+    }
+
+    .task-card.waiting .task-desc {
+      color: #3c5a8a;
+    }
+
+    .task-card.waiting .check-circle {
+      color: #1967d2;
+    }
+
     .task-title-row {
       display: flex;
       align-items: flex-start;
@@ -287,7 +337,7 @@
     }
 
     .task-title {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
       color: #1b5e20;
       line-height: 1.35;
@@ -298,20 +348,21 @@
       font-size: 13px;
       color: #4b6b4e;
       margin-left: 25px;
-      margin-bottom: 12px;
-      line-height: 1.4;
+      margin-bottom: 11px;
+      line-height: 1.45;
     }
 
     .task-steps {
       display: none;
       margin-left: 25px;
-      margin-bottom: 12px;
+      margin-bottom: 11px;
       padding: 10px 12px;
-      background: rgba(255,255,255,0.7);
+      background: rgba(255,255,255,0.78);
       border-radius: 10px;
       font-size: 12px;
       color: #333d4b;
       line-height: 1.6;
+      white-space: pre-line;
     }
 
     .task-steps.open {
@@ -323,14 +374,14 @@
       flex-wrap: wrap;
       gap: 8px;
       margin-left: 25px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .action-btn {
       border: none;
       border-radius: 18px;
-      padding: 6px 13px;
-      font-size: 13px;
+      padding: 6px 12px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
@@ -353,7 +404,7 @@
       margin-left: 25px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
     }
 
     .meta-row {
@@ -377,6 +428,15 @@
     .badge-pending {
       background: #ffe082;
       color: #7a4f01;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    .badge-waiting {
+      background: #d2e3fc;
+      color: #174ea6;
       padding: 2px 8px;
       border-radius: 10px;
       font-weight: 700;
@@ -415,10 +475,6 @@
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      background: var(--text-muted);
-    }
-
-    .office-pill .pill-dot.active {
       background: var(--status-yellow);
     }
 
@@ -440,15 +496,46 @@
 
     .office-details {
       display: none;
-      padding: 14px 16px;
+      padding: 16px;
       border-top: 1px solid #f2f4f6;
       font-size: 13px;
       color: #4e5968;
-      line-height: 1.6;
+      line-height: 1.7;
     }
 
     .office-details.visible {
       display: block;
+    }
+
+    .conn-list {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .conn-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f8f9fa;
+      padding: 10px 12px;
+      border-radius: 10px;
+    }
+
+    .conn-name {
+      font-weight: 700;
+      color: #191f28;
+    }
+
+    .conn-val {
+      font-size: 12px;
+      color: #2e7d32;
+      font-weight: 600;
+    }
+
+    .conn-val.need {
+      color: #b06000;
     }
 
     .empty-state {
@@ -487,112 +574,198 @@
 <body>
 
   <div class="top-bar">
-    <div class="page-title">AI 에이전트 관리 대시보드</div>
+    <div class="page-title">이카니 비서 작업판</div>
+    <span class="subtitle-pill">실시간 연동</span>
   </div>
 
   <div class="tab-container">
     <button class="tab-btn active" id="tab-dashboard" onclick="selectTab('dashboard')">
-      <span>⊞</span> 관리 대시보드
+      <span>⊞</span> 내 일감 보드
     </button>
     <button class="tab-btn" id="tab-office" onclick="selectTab('office')">
-      <span>🏛️</span> 사무실
+      <span>🏛️</span> 연결 · 사무실
     </button>
   </div>
 
   <div id="dashboard-section">
-    <div class="agent-grid">
-      <div class="agent-card" onclick="toggleAgent('muse')">
-        <div class="agent-header">
-          <span class="status-dot dot-green" id="dot-muse"></span>
-          <span>뮤즈</span>
+    <div class="summary-grid">
+      <div class="summary-card" id="filter-pending" onclick="setFilter('pending')">
+        <div class="summary-header">
+          <span class="status-dot dot-yellow"></span>
+          <span>확인 필요</span>
         </div>
-        <div class="agent-status-text" id="status-muse">연결됨</div>
+        <div class="summary-sub" id="count-pending">0건</div>
       </div>
 
-      <div class="agent-card" onclick="toggleAgent('gpt')">
-        <div class="agent-header">
-          <span class="status-dot dot-yellow" id="dot-gpt"></span>
-          <span>GPT</span>
+      <div class="summary-card" id="filter-waiting" onclick="setFilter('waiting')">
+        <div class="summary-header">
+          <span class="status-dot dot-blue"></span>
+          <span>결과 대기</span>
         </div>
-        <div class="agent-status-text" id="status-gpt">브라우저 전달</div>
+        <div class="summary-sub" id="count-waiting">0건</div>
       </div>
 
-      <div class="agent-card" onclick="toggleAgent('gemini')">
-        <div class="agent-header">
-          <span class="status-dot dot-green" id="dot-gemini"></span>
-          <span>제미나이</span>
+      <div class="summary-card" id="filter-done" onclick="setFilter('done')">
+        <div class="summary-header">
+          <span class="status-dot dot-green"></span>
+          <span>처리 완료</span>
         </div>
-        <div class="agent-status-text" id="status-gemini">연결됨</div>
+        <div class="summary-sub" id="count-done">0건</div>
       </div>
 
-      <div class="agent-card" onclick="toggleAgent('claude')">
-        <div class="agent-header">
-          <span class="status-dot dot-gray" id="dot-claude"></span>
-          <span>클로드</span>
+      <div class="summary-card" onclick="selectTab('office')">
+        <div class="summary-header">
+          <span class="status-dot dot-green"></span>
+          <span>연결된 계정</span>
         </div>
-        <div class="agent-status-text" id="status-claude">연결 필요</div>
+        <div class="summary-sub">Gmail · GitHub · 요기요</div>
       </div>
     </div>
 
     <div class="input-bar">
       <span class="input-icon">✈</span>
-      <input type="text" id="prompt-input" class="input-field" placeholder="똑부엉이 캡틴에게 말하기..." onkeydown="if(event.key==='Enter') sendPrompt()">
-      <button class="send-btn" onclick="sendPrompt()">보내기 ↑</button>
+      <input type="text" id="prompt-input" class="input-field" placeholder="이카니에게 새 일 시키기..." onkeydown="if(event.key==='Enter') sendPrompt()">
+      <button class="send-btn" onclick="sendPrompt()">등록 ↑</button>
     </div>
 
     <div class="dispatch-banner" id="dispatch-banner">
       <div class="dispatch-text" id="dispatch-text">새 지시가 등록됐어요.</div>
-      <button class="dispatch-link" type="button" onclick="showToast('피클 앱 안에서 열면 이카니와 바로 연동돼요!')">이카니에게 맡기기</button>
+      <button type="button" class="dispatch-link" style="border:none;cursor:pointer;" onclick="showToast('피클 앱 안에서 열면 이카니와 바로 연동돼요!')">이카니에게 맡기기</button>
     </div>
 
-    <div class="section-title">진행 중인 일 · 최근 결과</div>
+    <div class="section-row">
+      <div class="section-title" id="list-heading">진행 중인 일 · 최근 결과</div>
+      <button class="filter-reset" id="filter-reset" onclick="setFilter('all')">전체 보기</button>
+    </div>
     <div class="task-list" id="task-list"></div>
   </div>
 
   <div class="office-card" id="office-card">
     <div class="office-header">
       <div class="office-pill">
-        <span>결재함</span>
+        <span>확인함</span>
         <span class="pill-dot" id="pending-dot"></span>
         <span id="pending-count">대기 없음</span>
       </div>
-      <div class="office-role">대표 · 마스터</div>
+      <div class="office-role">손경훈님 · 이카니</div>
     </div>
     <div class="office-img-wrap">
-      <img src="office-isometric.jpg" alt="AI 에이전트 사무실" class="office-img" onclick="selectTab('office')">
+      <img src="office-isometric.jpg" alt="이카니 사무실" class="office-img" onclick="selectTab('office')">
     </div>
     <div class="office-details" id="office-details">
-      <strong>사무실 현황</strong><br>
-      • <strong>똑부엉이 캡틴 (이카니)</strong>: 대기 중 · 지시를 입력하고 <em>이카니에게 맡기기</em>를 누르면 바로 실행해요.<br>
-      • <strong>뮤즈 / 제미나이 / GPT / 클로드</strong>: 상단 카드를 눌러 연결 상태를 바꿀 수 있어요.
+      <strong>연결된 계정 및 서비스 현황</strong>
+      <div class="conn-list">
+        <div class="conn-row">
+          <span class="conn-name">Gmail</span>
+          <span class="conn-val">연결됨 (t01086664949@gmail.com)</span>
+        </div>
+        <div class="conn-row">
+          <span class="conn-name">GitHub</span>
+          <span class="conn-val">연결됨 (@t01086664949-lab)</span>
+        </div>
+        <div class="conn-row">
+          <span class="conn-name">요기요</span>
+          <span class="conn-val">로그인 완료 (카카오 연동)</span>
+        </div>
+        <div class="conn-row">
+          <span class="conn-name">코레일 (korail.com)</span>
+          <span class="conn-val need">회원번호 확인 대기</span>
+        </div>
+      </div>
     </div>
   </div>
 
   <div id="toast" class="toast-msg"></div>
 
   <script>
-    const DEFAULT_TASK = {
-      id: 'default_1',
-      title: '다음 주 우선순위 정리해줘.',
-      desc: '최근 과정: 승인 후 승인된 다음 단계 진행 완료',
-      status: 'done',
-      time: '12월 12일 PM 12:31 접수',
-      deadline: '마감일 없음',
-      progress: '단계 4/4 완료',
-      steps: [
-        '1단계: 다음 주 일정 및 마감 기한 수집 완료',
-        '2단계: 중요도·긴급도 기준 우선순위 분류',
-        '3단계: 대표 승인 완료',
-        '4단계: 최종 우선순위 브리핑 정리 완료'
-      ]
-    };
+    const SEED_TASKS = [
+      {
+        id: 'seed_withdraw',
+        createdAt: 1797132000004,
+        title: '안 쓰는 사이트 탈퇴 (후보 6곳)',
+        desc: '경훈님 선택 대기 · Gmail에서 가입 흔적 6곳을 추렸어요.',
+        status: 'pending',
+        time: '12월 13일 오전 9:57',
+        deadline: '선택 대기',
+        progress: '단계 1/2 · 탈퇴할 곳 고르기',
+        steps: [
+          '후보: 넷마블 · Alfred Camera · Etsy · Louis Vuitton · Suno · 모바일티머니',
+          '채팅방 카드에서 탈퇴할 사이트를 골라 주시면 바로 진행할게요.'
+        ]
+      },
+      {
+        id: 'seed_benefits',
+        createdAt: 1797132000003,
+        title: '정부24 보조금 · 장려금 · 통신사 장기고객 혜택',
+        desc: '경훈님 확인 대기 · 간편인증 앱과 통신사를 알려주시면 바로 조회해요.',
+        status: 'pending',
+        time: '12월 13일 오전 10:24',
+        deadline: '확인 대기',
+        progress: '단계 1/3 · 인증/통신사 확인',
+        steps: [
+          '정부24·홈택스: 카카오톡·네이버·토스 중 사용하시는 간편인증 앱 필요',
+          '통신사 장기고객: SKT·KT·LG U+·알뜰폰 중 사용 중인 통신사 확인 필요'
+        ]
+      },
+      {
+        id: 'seed_korail',
+        createdAt: 1797132000002,
+        title: '코레일 계정 로그인 연결',
+        desc: '경훈님 확인 대기 · 카카오 간편로그인이 미등록 상태예요.',
+        status: 'pending',
+        time: '12월 13일 오전 10:22',
+        deadline: '확인 대기',
+        progress: '단계 1/2 · 회원번호 확인 방법 선택',
+        steps: [
+          '카카오 간편로그인 시도 → 철도 회원번호 미연동 확인',
+          '본인인증으로 회원번호 찾기를 도와드릴지, 코레일톡 확인 후 알려주실지 대기 중'
+        ]
+      },
+      {
+        id: 'seed_quizzes',
+        createdAt: 1797132000001,
+        title: '공공기관 퀴즈 이벤트 3건 응모',
+        desc: '응모 완료 · 당첨 발표일에 맞춰 결과 확인 예정이에요.',
+        status: 'waiting',
+        time: '12월 13일 오전 10:14',
+        deadline: '12/16~12/31 발표',
+        progress: '3건 모두 제출 완료 · 발표 대기',
+        steps: [
+          '한국관광공사 문화관광해설사 OX 퀴즈: 제출 완료 (12/16 발표)',
+          '행정안전부×다음 사회연대경제 3종: 제출 완료 (12/24 오전 11시 발표)',
+          '국민연금공단 206호 OX 퀴즈: 제출 완료 (12/31 발표)'
+        ]
+      },
+      {
+        id: 'seed_gh_pages',
+        createdAt: 1797132000000,
+        title: 'AI 대시보드 GitHub Pages 배포',
+        desc: '완료 · 아이폰 Safari에서 홈 화면에 추가할 수 있는 주소를 만들었어요.',
+        status: 'done',
+        time: '12월 13일 오후 12:36',
+        deadline: '완료됨',
+        progress: '단계 4/4 완료',
+        steps: [
+          'GitHub 저장소 생성 및 파일 업로드 완료 (@t01086664949-lab/ai-agent-dashboard)',
+          '라이브 주소: https://t01086664949-lab.github.io/ai-agent-dashboard/'
+        ]
+      },
+      {
+        id: 'seed_yogiyo',
+        createdAt: 1797131999999,
+        title: '요기요 카카오 로그인 연결',
+        desc: '완료 · mapia7777@naver.com (배달 주소 해마루공원로 115)',
+        status: 'done',
+        time: '12월 13일 오전 10:21',
+        deadline: '완료됨',
+        progress: '연결 완료',
+        steps: [
+          '카카오 계정 2단계 확인 후 요기요 로그인 및 세션 저장 완료'
+        ]
+      }
+    ];
 
-    const AGENT_META = {
-      muse: { label: '뮤즈', defaultStatus: '연결됨' },
-      gpt: { label: 'GPT', defaultStatus: '브라우저 전달' },
-      gemini: { label: '제미나이', defaultStatus: '연결됨' },
-      claude: { label: '클로드', defaultStatus: '연결 필요' }
-    };
+    let currentFilter = 'all';
 
     function showToast(msg) {
       const toast = document.getElementById('toast');
@@ -621,73 +794,80 @@
       }
     }
 
-    function applyAgentUI(name, status) {
-      const statusEl = document.getElementById('status-' + name);
-      const dotEl = document.getElementById('dot-' + name);
-      if (!statusEl || !dotEl) return;
-      statusEl.textContent = status;
-      if (status === '연결됨') {
-        dotEl.className = 'status-dot dot-green';
-      } else if (status === '브라우저 전달' || status === '일시 정지') {
-        dotEl.className = 'status-dot dot-yellow';
-      } else {
-        dotEl.className = 'status-dot dot-gray';
-      }
-    }
-
-    function toggleAgent(name) {
-      const statusEl = document.getElementById('status-' + name);
-      const current = statusEl.textContent;
-      const next = (current === '연결됨') ? '일시 정지' : '연결됨';
-      applyAgentUI(name, next);
-      localStorage.setItem('agent_' + name, next);
-      showToast(AGENT_META[name].label + ' → ' + next);
-    }
-
-    function loadAgents() {
-      Object.keys(AGENT_META).forEach(name => {
-        const saved = localStorage.getItem('agent_' + name);
-        applyAgentUI(name, saved || AGENT_META[name].defaultStatus);
+    function setFilter(filter) {
+      currentFilter = (currentFilter === filter && filter !== 'all') ? 'all' : filter;
+      ['pending', 'waiting', 'done'].forEach(f => {
+        const el = document.getElementById('filter-' + f);
+        if (el) el.classList.toggle('selected', currentFilter === f);
       });
+      const resetBtn = document.getElementById('filter-reset');
+      resetBtn.classList.toggle('visible', currentFilter !== 'all');
+      renderTasks();
     }
 
     function getAllTasks() {
-      const tasks = [];
+      const map = {};
+      SEED_TASKS.forEach(t => {
+        if (localStorage.getItem('deleted_' + t.id) !== '1') {
+          map[t.id] = t;
+        }
+      });
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        if (k && k.startsWith('task_')) {
+        if (k && k.startsWith('task_') && k !== 'task_default_1') {
           try {
             const parsed = JSON.parse(localStorage.getItem(k));
-            if (parsed && !parsed.deleted) tasks.push(parsed);
+            if (parsed && !parsed.deleted) {
+              map[parsed.id] = parsed;
+            }
           } catch (e) {}
         }
       }
-      const defaultDeleted = localStorage.getItem('deleted_default_1') === '1';
-      const hasDefault = tasks.some(t => t.id === 'default_1');
-      if (!hasDefault && !defaultDeleted) {
-        const savedDefault = localStorage.getItem('task_default_1');
-        if (!savedDefault) tasks.push(DEFAULT_TASK);
-      }
-      tasks.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      return tasks;
+      const list = Object.values(map);
+      list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      return list;
     }
 
     function renderTasks() {
-      const list = document.getElementById('task-list');
-      const tasks = getAllTasks();
-      list.innerHTML = '';
+      const listEl = document.getElementById('task-list');
+      const allTasks = getAllTasks();
+      listEl.innerHTML = '';
 
-      let pendingCount = 0;
-      tasks.forEach(task => {
-        if (task.status !== 'done') pendingCount++;
+      let cPending = 0, cWaiting = 0, cDone = 0;
+      allTasks.forEach(t => {
+        if (t.status === 'done') cDone++;
+        else if (t.status === 'waiting') cWaiting++;
+        else cPending++;
+      });
+
+      document.getElementById('count-pending').textContent = cPending + '건';
+      document.getElementById('count-waiting').textContent = cWaiting + '건';
+      document.getElementById('count-done').textContent = cDone + '건';
+
+      const pendingEl = document.getElementById('pending-count');
+      const pendingDot = document.getElementById('pending-dot');
+      if (cPending > 0) {
+        pendingEl.textContent = cPending + '건 확인 필요';
+        pendingDot.style.background = 'var(--status-yellow)';
+      } else {
+        pendingEl.textContent = '대기 없음';
+        pendingDot.style.background = 'var(--status-green)';
+      }
+
+      const filtered = currentFilter === 'all'
+        ? allTasks
+        : allTasks.filter(t => (t.status || 'pending') === currentFilter);
+
+      filtered.forEach(task => {
+        const st = task.status || 'pending';
         const card = document.createElement('div');
-        card.className = 'task-card' + (task.status === 'done' ? '' : ' pending');
+        card.className = 'task-card' + (st === 'done' ? '' : (st === 'waiting' ? ' waiting' : ' pending'));
 
         const titleRow = document.createElement('div');
         titleRow.className = 'task-title-row';
         const icon = document.createElement('span');
         icon.className = 'check-circle';
-        icon.textContent = task.status === 'done' ? '✔' : '⏳';
+        icon.textContent = st === 'done' ? '✔' : (st === 'waiting' ? '🕒' : '⏳');
         const title = document.createElement('div');
         title.className = 'task-title';
         title.textContent = task.title;
@@ -704,65 +884,61 @@
           ? task.steps
           : ['지시가 등록되었어요. "이카니에게 맡기기"를 누르면 실제로 처리해 드려요.'];
         steps.textContent = stepLines.join('\n');
-        steps.style.whiteSpace = 'pre-line';
 
         const actions = document.createElement('div');
         actions.className = 'task-actions';
 
-        const confirmBtn = document.createElement('button');
-        confirmBtn.className = 'action-btn btn-confirm';
-        confirmBtn.textContent = task.status === 'done' ? '✔ 확인' : '✔ 완료 처리';
-        confirmBtn.onclick = () => {
-          const updated = Object.assign({}, task, {
-            status: 'done',
-            desc: task.status === 'done' ? task.desc : '직접 완료로 표시함',
-            progress: '완료됨'
-          });
-          localStorage.setItem('task_' + task.id, JSON.stringify(updated));
-          renderTasks();
-          showToast('작업을 확인했습니다.');
+        if (st !== 'done') {
+          const confirmBtn = document.createElement('button');
+          confirmBtn.className = 'action-btn btn-confirm';
+          confirmBtn.textContent = '✔ 완료 처리';
+          confirmBtn.onclick = () => {
+            const updated = Object.assign({}, task, {
+              status: 'done',
+              desc: '완료로 표시함 · ' + task.desc,
+              progress: '완료됨'
+            });
+            localStorage.setItem('task_' + task.id, JSON.stringify(updated));
+            renderTasks();
+            showToast('완료 처리했어요.');
+          };
+          actions.appendChild(confirmBtn);
+        }
+
+        const expandBtn = document.createElement('button');
+        expandBtn.className = 'action-btn btn-outline';
+        expandBtn.textContent = '자세히 ∨';
+        expandBtn.onclick = () => {
+          const open = steps.classList.toggle('open');
+          expandBtn.textContent = open ? '접기 ∧' : '자세히 ∨';
         };
+        actions.appendChild(expandBtn);
 
         const deleteBtn = document.createElement('button');
         deleteBtn.className = 'action-btn btn-outline';
         deleteBtn.textContent = '🗑 삭제';
         deleteBtn.onclick = () => {
-          if (task.id === 'default_1') {
-            localStorage.setItem('deleted_default_1', '1');
-            localStorage.removeItem('task_default_1');
-          } else {
-            localStorage.removeItem('task_' + task.id);
-          }
+          localStorage.setItem('deleted_' + task.id, '1');
+          localStorage.removeItem('task_' + task.id);
           renderTasks();
-          showToast('작업을 삭제했습니다.');
+          showToast('목록에서 삭제했어요.');
         };
-
-        const expandBtn = document.createElement('button');
-        expandBtn.className = 'action-btn btn-outline';
-        expandBtn.textContent = '펼치기 ∨';
-        expandBtn.onclick = () => {
-          const open = steps.classList.toggle('open');
-          expandBtn.textContent = open ? '접기 ∧' : '펼치기 ∨';
-        };
-
-        actions.appendChild(confirmBtn);
         actions.appendChild(deleteBtn);
-        actions.appendChild(expandBtn);
 
         const meta = document.createElement('div');
         meta.className = 'task-meta';
         const row1 = document.createElement('div');
         row1.className = 'meta-row';
         const badge = document.createElement('span');
-        badge.className = task.status === 'done' ? 'badge-done' : 'badge-pending';
-        badge.textContent = task.status === 'done' ? '완료' : '대기 중';
+        badge.className = st === 'done' ? 'badge-done' : (st === 'waiting' ? 'badge-waiting' : 'badge-pending');
+        badge.textContent = st === 'done' ? '완료' : (st === 'waiting' ? '발표 대기' : '확인 필요');
         const timeSpan = document.createElement('span');
         timeSpan.textContent = task.time;
         const deadlineSpan = document.createElement('span');
-        deadlineSpan.textContent = task.deadline || '마감일 없음';
+        deadlineSpan.textContent = task.deadline || '';
         row1.appendChild(badge);
         row1.appendChild(timeSpan);
-        row1.appendChild(deadlineSpan);
+        if (task.deadline) row1.appendChild(deadlineSpan);
 
         const row2 = document.createElement('div');
         row2.className = 'meta-row';
@@ -778,24 +954,14 @@
         card.appendChild(steps);
         card.appendChild(actions);
         card.appendChild(meta);
-        list.appendChild(card);
+        listEl.appendChild(card);
       });
 
-      if (tasks.length === 0) {
+      if (filtered.length === 0) {
         const empty = document.createElement('div');
         empty.className = 'empty-state';
-        empty.textContent = '진행 중인 일이 없어요. 위 입력창에 새 지시를 적어 보세요!';
-        list.appendChild(empty);
-      }
-
-      const pendingEl = document.getElementById('pending-count');
-      const pendingDot = document.getElementById('pending-dot');
-      if (pendingCount > 0) {
-        pendingEl.textContent = pendingCount + '건 대기';
-        pendingDot.classList.add('active');
-      } else {
-        pendingEl.textContent = '대기 없음';
-        pendingDot.classList.remove('active');
+        empty.textContent = '해당하는 일감이 없어요.';
+        listEl.appendChild(empty);
       }
     }
 
@@ -809,7 +975,7 @@
       const id = String(Date.now());
       const now = new Date();
       const timeStr = (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' +
-        now.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) + ' 접수';
+        now.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
       const newTask = {
         id: id,
         createdAt: Date.now(),
@@ -817,8 +983,8 @@
         desc: '대기 중 · "이카니에게 맡기기"를 누르면 채팅으로 바로 전달돼요.',
         status: 'pending',
         time: timeStr,
-        deadline: '마감일 없음',
-        progress: '단계 1/4 대기 중',
+        deadline: '새 지시',
+        progress: '이카니에게 전달 대기 중',
         steps: [
           '1단계: 지시 등록 완료 ("' + val + '")',
           '2단계: 이카니에게 전달 대기 중'
@@ -829,17 +995,15 @@
       localStorage.setItem('latest_prompt_task_id', id);
 
       const banner = document.getElementById('dispatch-banner');
-      const bannerText = document.getElementById('dispatch-text');
-      bannerText.textContent = '등록됨: "' + val + '"';
+      document.getElementById('dispatch-text').textContent = '등록됨: "' + val + '"';
       banner.classList.add('visible');
 
       input.value = '';
-      renderTasks();
-      showToast('목록에 등록됐어요! "이카니에게 맡기기"를 눌러 보세요.');
+      setFilter('all');
+      showToast('등록됐어요! "이카니에게 맡기기"를 눌러 보세요.');
     }
 
     (function init() {
-      loadAgents();
       renderTasks();
       const latest = localStorage.getItem('latest_prompt_text');
       if (latest) {
